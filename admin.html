@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>پنل مدیریت | Studio Arsh</title>
+<style>
+:root{--bg:#0e1124;--sf:#181c3a;--tx:#ecebf8;--mu:#a2a5cc;--ac:#9a88ff;--ln:#2a2f5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,sans-serif;line-height:1.8}
+.w{max-width:900px;margin:0 auto;padding:16px}h1{font-size:20px}
+input,button{font:inherit;border-radius:12px;border:1px solid var(--ln);padding:10px 14px;background:var(--sf);color:var(--tx);width:100%;margin:6px 0}
+button{background:var(--ac);color:#10102a;border:0;cursor:pointer;width:auto}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g b{font-size:26px;display:block;color:var(--ac)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:110px}.bars i{flex:1;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.bars i span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu);font-style:normal}
+.m small{color:var(--mu)}.m p{margin:4px 0}.tabs{display:flex;gap:8px}.tabs button.o{background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+#err{color:#ff9a9a}
+</style></head><body><div class="w">
+<h1>پنل مدیریت Studio Arsh</h1>
+<div id="lg" class="c"><input id="em" type="email" placeholder="ایمیل" dir="ltr" autocomplete="username"><input id="pw" type="password" placeholder="رمز عبور" dir="ltr" autocomplete="current-password"><button id="go">ورود</button><p id="err"></p></div>
+<div id="app" hidden>
+<div class="tabs"><button data-t="s">آمار بازدید</button><button class="o" data-t="m">پیام‌ها</button><button class="o" id="out">خروج</button></div>
+<div id="s"></div><div id="m" hidden></div></div></div>
+<script>
+const SB={url:"https://rqzhivaocgfxglufnfuz.supabase.co",key:"sb_publishable_oLRO0VYiRsOb1XUWkJs5cg_zHujP2xl"};
+const $=s=>document.querySelector(s);let tok=sessionStorage.getItem("tk")||"";
+const api=(p)=>fetch(SB.url+"/rest/v1/"+p,{headers:{apikey:SB.key,Authorization:"Bearer "+tok}}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fa=n=>Number(n).toLocaleString("fa-IR");
+async function load(){const [v,ms]=await Promise.all([api("visits?select=created_at&order=created_at.desc&limit=5000"),api("messages?select=*&order=created_at.desc&limit=200")]);
+const d0=new Date();d0.setHours(0,0,0,0);const days=[...Array(7)].map((_,i)=>{const d=new Date(d0);d.setDate(d.getDate()-6+i);return d});
+const cnt=days.map(d=>v.filter(x=>{const t=new Date(x.created_at);return t>=d&&t<new Date(+d+864e5)}).length);const mx=Math.max(1,...cnt);
+$("#s").innerHTML=`<div class="g c"><div><b>${fa(v.length)}</b>کل بازدید</div><div><b>${fa(cnt[6])}</b>امروز</div><div><b>${fa(ms.length)}</b>پیام</div></div><div class="c"><div>۷ روز اخیر</div><div class="bars" style="margin-bottom:26px">${cnt.map((c,i)=>`<i style="height:${c/mx*100}%"><span>${fa(c)}<br>${days[i].toLocaleDateString("fa-IR",{day:"numeric",month:"numeric"})}</span></i>`).join("")}</div></div>`;
+$("#m").innerHTML=ms.length?ms.map(x=>`<div class="c m"><b>${e(x.name)}</b> <a style="color:var(--ac)" href="tel:${e(x.phone)}" dir="ltr">${e(x.phone)}</a><p>${e(x.services)||"—"}</p><p>${e(x.details)}</p><small>${new Date(x.created_at).toLocaleString("fa-IR")}</small></div>`).join(""):'<div class="c">هنوز پیامی نیامده.</div>'}
+async function show(){try{await load();$("#lg").hidden=true;$("#app").hidden=false}catch(x){sessionStorage.removeItem("tk");tok="";$("#lg").hidden=false;$("#app").hidden=true}}
+$("#go").onclick=async()=>{$("#err").textContent="";try{const r=await fetch(SB.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:$("#em").value,password:$("#pw").value})});const j=await r.json();if(!j.access_token)throw 0;tok=j.access_token;sessionStorage.setItem("tk",tok);show()}catch(x){$("#err").textContent="ایمیل یا رمز اشتباه است."}};
+$("#out").onclick=()=>{sessionStorage.removeItem("tk");location.reload()};
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-t]").forEach(x=>x.className=x===b?"":"o");$("#s").hidden=b.dataset.t!="s";$("#m").hidden=b.dataset.t!="m"});
+if(tok)show();
+</script></body></html>

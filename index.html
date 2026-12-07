@@ -229,7 +229,16 @@ let n=0;const st=[...document.querySelectorAll(".step")];
 function go(k){n=k;st.forEach((s,i)=>s.classList.toggle("on",i==n));$("#pb").style.width=(n+1)*33.3+"%";$("#sp").textContent="مرحله "+["۱","۲","۳"][n]+" از ۳"}
 document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>go(n+1));
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go(n-1));
-$("#send").onclick=()=>{const m=$("#msg");if(!$("#nm").value.trim()||!$("#ph").value.trim()){m.textContent="نام و شماره تماس را وارد کنید.";return}m.innerHTML='اطلاعات شما آماده است. برای ارسال، در <a href="https://t.me/v2box_arsh" style="text-decoration:underline">تلگرام</a> یا از طریق <a href="mailto:arshsalehizadeh34@gmail.com" style="text-decoration:underline">ایمیل</a> پیام بدهید.'}
+const SB={url:"https://rqzhivaocgfxglufnfuz.supabase.co",key:"sb_publishable_oLRO0VYiRsOb1XUWkJs5cg_zHujP2xl"};
+const sbOn=()=>!SB.url.startsWith("YOUR");
+const sbPost=(tb,row)=>fetch(SB.url+"/rest/v1/"+tb,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
+try{if(sbOn()&&!sessionStorage.getItem("v")){sessionStorage.setItem("v","1");sbPost("visits",{page:location.pathname,ref:document.referrer||""}).catch(()=>{})}}catch(e){}
+$("#send").onclick=async()=>{const m=$("#msg");if(!$("#nm").value.trim()||!$("#ph").value.trim()){m.textContent="نام و شماره تماس را وارد کنید.";return}
+const fb='ارسال خودکار انجام نشد. در <a href="https://t.me/v2box_arsh" style="text-decoration:underline">تلگرام</a> یا از طریق <a href="mailto:arshsalehizadeh34@gmail.com" style="text-decoration:underline">ایمیل</a> پیام بدهید.';
+if(!sbOn()){m.innerHTML=fb;return}
+const sv=[...document.querySelectorAll(".opts input:checked")].map(x=>x.parentElement.textContent.trim()).join("، ");
+m.textContent="در حال ارسال...";
+try{const r=await sbPost("messages",{name:$("#nm").value.trim(),phone:$("#ph").value.trim(),services:sv,details:$("#d").value.trim()});m.textContent=r.ok?"درخواست شما ثبت شد. به‌زودی با شما تماس می‌گیریم.":"";if(!r.ok)m.innerHTML=fb}catch(e){m.innerHTML=fb}}
 </script>
 </body>
 </html>
